@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment
+.env
+.env.*
+
+# VSCode
+.vscode/
+
+# Logs
+*.log
+
+# Mosquitto
+mosquitto/data/
+mosquitto/log/
+
+# InfluxDB
+influxdb/
+
+# Grafana
+grafana/
+
+# Docker
+*.pid
+
+# OS
+.DS_Store
+Thumbs.db

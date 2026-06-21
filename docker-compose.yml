@@ -1,0 +1,76 @@
+version: "3.9"
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+
+
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+
+    restart: unless-stopped
+
+
+  influxdb:
+    image: influxdb:2
+
+
+    container_name: influxdb
+
+    ports:
+      - "8086:8086"
+
+    volumes:
+      - ./influxdb:/var/lib/influxdb2
+
+    restart: unless-stopped
+
+
+  telegraf:
+    image: telegraf:latest
+
+    environment:
+      - INFLUX_TOKEN=$(INFLUX_TOKEN)
+      - INFLUX_ORG=$(INFLUX_ORG)
+      - INFLUX_BUCKET=$(INFLUX_BUCKET)
+
+
+    container_name: telegraf
+
+    depends_on:
+      - mosquitto
+      - influxdb
+
+    volumes:
+      - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+
+    restart: unless-stopped
+
+
+  grafana:
+    image: grafana/grafana:latest
+
+
+    container_name: grafana
+
+    depends_on:
+      - influxdb
+
+    ports:
+      - "3000:3000"
+
+    volumes:
+      - ./grafana:/var/lib/grafana
+
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+
+    restart: unless-stopped
